@@ -15,7 +15,11 @@ plain Jekyll subtree, which is all this site needs:
   it in the pages, the stylesheets and the scripts are rewritten;
 * the base path is left alone: `/mongolian/` is where the directory is served from;
 * an archive banner is injected into every page: which copy this is, and when it was
-  taken, with a link to the current version.
+  taken, with a link to the current version. It borrows the styling of Starlight's own
+  banner — the accent strip the documentation renders for a page's `banner` frontmatter,
+  `.sl-banner` — so it looks like part of the site rather than a note. Jekyll has no
+  banner of its own, and the archive pages carry no front matter for a layout to read,
+  so the markup and the style are emitted by this script.
 
 Only the standard library is used, so the workflow can run it with the system Python.
 
@@ -48,9 +52,8 @@ TEXT_SUFFIXES = {
 }
 
 BANNER_STYLE = """<style>
-.%(cls)s{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .55rem;margin:0 0 1.25rem;padding:.6rem .85rem;border:1px solid #e0cf9a;border-inline-start:4px solid #b8860b;border-radius:.35rem;background:#fff8e1;color:#3d3305;font-size:var(--sl-text-sm,.875rem);line-height:1.5}
-.%(cls)s a{color:#7a5d10;text-decoration:underline}
-.%(cls)s__label{font-weight:600;font-size:.8em;letter-spacing:.06em;text-transform:uppercase;color:#7a5d10}
+.%(cls)s{--__banner-text:var(--sl-color-banner-text,var(--sl-color-text-invert));padding:var(--sl-nav-pad-y) var(--sl-nav-pad-x);background-color:var(--sl-color-banner-bg,var(--sl-color-bg-accent));color:var(--__banner-text);line-height:var(--sl-line-height-headings);text-align:center;text-wrap:balance;box-shadow:var(--sl-shadow-sm)}
+.%(cls)s a{color:var(--__banner-text);text-decoration:underline!important}
 @media print{.%(cls)s{display:none}}
 </style>
 """ % {"cls": BANNER_CLASS}
@@ -94,10 +97,9 @@ def banner(iso: str, origin: str) -> str:
     host = re.sub(r"^https?://", "", origin).rstrip("/")
     return (
         f'<div class="{BANNER_CLASS}" role="note">'
-        f'<span class="{BANNER_CLASS}__label">Archive</span>'
-        f"<span>This is a static copy, taken on "
+        f"<strong>Archive</strong> · This is a static copy, taken on "
         f'<time datetime="{iso}">{readable_date(iso)}</time>, of the documentation '
-        f'published at <a href="{origin}">{host}</a>. The current version is there.</span>'
+        f'published at <a href="{origin}">{host}</a>. The current version is there.'
         f"</div>"
     )
 
