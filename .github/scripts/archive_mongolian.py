@@ -138,15 +138,24 @@ def insert_after_tag(html: str, tag: str, fragment: str) -> str:
     return html[: match.end()] + fragment + html[match.end() :]
 
 
+NOTICE_TAG = f'<div class="{BANNER_CLASS}"'
+
+
 def inject_banner(html: str, notice: str) -> str:
-    """Add the notice to a page: its style in the head, the notice at the top of main."""
-    if BANNER_CLASS in html:
+    """Add the notice to a page: its style in the head, the notice above the title.
+
+    The notice goes before the first content panel, which is where the page title sits,
+    so a banner the page sets for itself (Starlight's `banner` frontmatter, rendered as
+    `.sl-banner` at the top of the same column) keeps its place and the archive notice
+    follows it. A page without a content panel, or without a `main`, still gets one.
+    """
+    if NOTICE_TAG in html:
         return html
     html = insert_before(html, "</head>", BANNER_STYLE)
-    # The main column is the first thing under the site header, so the notice lands
-    # above the page title without disturbing Starlight's own layout.
-    html = insert_after_tag(html, "main", notice)
-    if BANNER_CLASS not in html:  # a page without a `main`, such as a redirect page
+    html = insert_before(html, '<div class="content-panel"', notice)
+    if NOTICE_TAG not in html:
+        html = insert_after_tag(html, "main", notice)
+    if NOTICE_TAG not in html:  # a page without a `main`, such as a redirect page
         html = insert_after_tag(html, "body", notice)
     return html
 
