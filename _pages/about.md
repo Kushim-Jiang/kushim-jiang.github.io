@@ -92,6 +92,7 @@ category: pages
 - **encoded characters**
   - Small Seal
     - Small Seal Working Group. Proposal to encode the Small Seal Script in UCS. [WG2 N5344R](https://unicode.org/wg2/docs/n5344R-SmallSealProposal.pdf). <span style="color:#bbb">▷ Kushim Jiang is an individual expert of the Small Seal Working Group.</span>
+    - <span style="color:#bbb">Michel Suignard. Summary of discussions concerning Small Seal Script. [WG2 N5348R](https://unicode.org/wg2/docs/n5348R-SmallSealFeedback.pdf).</span>
 
 ### Latin
 
@@ -222,6 +223,27 @@ category: pages
 - Jan Kučera, et al. Recommendations to UTC \#186 (January 2026) on Script Proposals. [L2/26-010](https://unicode.org/L2/L2026/26010-sew-recommendations-utc186.pdf).
 - Jan Kučera, et al. Recommendations to UTC \#187 (April 2026) on Script Proposals. [L2/26-100](https://unicode.org/L2/L2026/26100-sew-report-utc187.pdf).
 - Jan Kučera, et al. Recommendations to UTC \#188 (July 2026) on Script Proposals. [L2/26-158](https://unicode.org/L2/L2026/26158-sew-report-utc188.pdf).
+- Jan Kučera, et al. Recommendations to UTC \#189 (October 2026) on Script Proposals. [L2/26-239](https://unicode.org/L2/L2026/26239-sew-report-utc189.pdf).
+
+### Charts WG (UTC Charts Working Group)
+
+- Liang Hai, UTC Charts Working Group. Charts WG Report to UTC \#188 (July 2026). [L2/26-159](https://unicode.org/L2/L2026/26159-charts-wg-rept-utc188.pdf).
+- Liang Hai, UTC Charts Working Group. Charts WG Report to UTC \#189 (October 2026). [L2/26-240](https://unicode.org/L2/L2026/26240-charts-wg-rept-utc189.pdf).
+
+### CJK & Unihan WG
+
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#173 (November 2022). [L2/22-247](https://unicode.org/L2/L2022/22247-cjk-unihan-group-utc173.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#174 (January 2023). [L2/23-011](https://unicode.org/L2/L2023/23011-cjk-unihan-group-utc174.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#175 (April 2023). [L2/23-082](https://unicode.org/L2/L2023/23082-cjk-unihan-group-utc175.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#176 (July 2023). [L2/23-163](https://unicode.org/L2/L2023/23163-cjk-unihan-group-utc176.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#177 (November 2023). [L2/23-237R](https://unicode.org/L2/L2023/23237r-cjk-unihan-group-utc177.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#178 (January 2024). [L2/24-012](https://unicode.org/L2/L2024/24012-cjk-unihan-group-utc178.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#179 (April 2024). [L2/24-067](https://unicode.org/L2/L2024/24067-cjk-unihan-wg-utc179.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#180 (July 2024). [L2/24-165](https://unicode.org/L2/L2024/24165-cjk-unihan-wg-utc180.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#183 (April 2025). [L2/25-090](https://unicode.org/L2/L2025/25090-cjk-unihan-wg-utc183.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#184 (July 2025). [L2/25-186](https://unicode.org/L2/L2025/25186-cjk-unihan-wg-utc184.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#185 (October 2025). [L2/25-231](https://unicode.org/L2/L2025/25231-cjk-unihan-wg-utc185.pdf).
+- Ken Lunde. CJK & Unihan Working Group Recommendations for UTC Meeting \#189 (October 2026). [L2/26-238](https://unicode.org/L2/L2026/26238-cjk-unihan-wg-utc189.pdf).
 
 ### UTC (Unicode Technical Committee)
 
