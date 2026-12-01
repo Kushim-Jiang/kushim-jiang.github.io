@@ -1,0 +1,80 @@
+# Keep an archive of https://mongolian.kushim.workers.dev/ under
+# https://kushim-jiang.github.io/mongolian/.
+#
+# The documentation repository `Kushim-Jiang/mongolian` builds its site with Astro; here
+# that build is checked out, rebuilt under the base path this archive is served at, and
+# passed to `.github/scripts/archive_mongolian.py`, which turns it into the Jekyll
+# subtree `mongolian/` (renaming the underscore-prefixed asset directory Jekyll would
+# otherwise drop, and adding a banner that dates the copy). Committing the result
+# publishes it, because this site is built from `main`.
+#
+# The documentation repository is public, so the checkout needs no token; nothing is
+# fetched from the published site either — it is rebuilt from source, so the copy is
+# complete, including the search index. The schedule is what keeps it fresh; a run that
+# finds nothing changed commits nothing.
+
+name: Sync the Mongolian documentation
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-mongolian
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this site
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Check out the documentation
+        uses: actions/checkout@v7
+        with:
+          repository: Kushim-Jiang/mongolian
+          path: .mongolian
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .mongolian/.nvmrc
+          cache: npm
+          cache-dependency-path: .mongolian/package-lock.json
+
+      # The documentation's own `build` script runs its type check first, so a broken
+      # commit upstream fails here rather than being archived.
+      - name: Build the documentation under /mongolian/
+        working-directory: .mongolian
+        env:
+          SITE_BASE: /mongolian/
+        run: |
+          npm ci
+          npm run build
+
+      # The date in the banner is the date of the archived commit, not of this run, so
+      # an unchanged documentation produces an unchanged archive.
+      - name: Archive the build as a Jekyll subtree
+        run: |
+          python3 .github/scripts/archive_mongolian.py \
+            --source .mongolian/dist \
+            --dest mongolian \
+            --date "$(git -C .mongolian log -1 --format=%cs)"
+
+      - name: Commit and push when the archive differs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all mongolian
+          if git diff --cached --quiet; then
+            echo "The archive is already up to date."
+            exit 0
+          fi
+          git commit -m "Sync the Mongolian documentation archive"
+          git push
