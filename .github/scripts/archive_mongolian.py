@@ -23,6 +23,11 @@ plain Jekyll subtree, which is all this site needs:
 
 Only the standard library is used, so the workflow can run it with the system Python.
 
+The build is staged in a temporary directory and only replaces an existing archive when
+something other than Pagefind's search index changed. Pagefind names and shards its
+index files non-deterministically, so without this a scheduled rebuild of an unchanged
+site would keep committing a different index (Pagefind/pagefind#1395).
+
 Usage:
 
     python3 archive_mongolian.py --source dist --dest mongolian --date 2026-12-01
@@ -32,9 +37,11 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ASSET_DIR = "_astro"
@@ -115,6 +122,46 @@ def copy_tree(source: Path, dest: Path) -> None:
             shutil.copy2(entry, target)
 
 
+def is_search_index_churn(rel: Path) -> bool:
+    """Whether a file in the archive is part of Pagefind's volatile search index."""
+    parts = rel.parts
+    if not parts or parts[0] != "pagefind":
+        return False
+    if len(parts) == 2 and parts[1] == "pagefind-entry.json":
+        return True
+    if len(parts) == 2 and rel.suffix == ".pf_meta":
+        return True
+    return len(parts) >= 3 and parts[1] == "index"
+
+
+def file_digest(path: Path) -> bytes:
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.digest()
+
+
+def only_search_index_differs(old: Path, new: Path) -> bool:
+    """Whether two archives are identical apart from Pagefind's search index."""
+    old_digests = {
+        path.relative_to(old): file_digest(path)
+        for path in old.rglob("*")
+        if path.is_file()
+    }
+    new_digests = {
+        path.relative_to(new): file_digest(path)
+        for path in new.rglob("*")
+        if path.is_file()
+    }
+    for rel in set(old_digests) | set(new_digests):
+        if is_search_index_churn(rel):
+            continue
+        if old_digests.get(rel) != new_digests.get(rel):
+            return False
+    return True
+
+
 def is_text(path: Path) -> bool:
     return path.suffix.lower() in TEXT_SUFFIXES
 
@@ -188,27 +235,40 @@ def main() -> int:
     if not (source / ASSET_DIR).is_dir():
         raise SystemExit(f"{source} has no {ASSET_DIR}/ directory")
 
-    if dest.exists():
-        shutil.rmtree(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(
+        prefix=f".{dest.name}.", dir=dest.parent
+    ) as temporary:
+        staged = Path(temporary) / dest.name
+        copy_tree(source, staged)
 
-    copy_tree(source, dest)
+        pages = 0
+        rewritten = 0
+        notice = banner(args.date, args.origin)
+        for path in staged.rglob("*"):
+            if not path.is_file() or not is_text(path):
+                continue
+            text = path.read_text(encoding="utf-8")
+            new_text = rewrite_asset_references(text)
+            if path.suffix.lower() == ".html":
+                new_text = inject_banner(new_text, notice)
+                pages += 1
+            if new_text != text:
+                path.write_text(new_text, encoding="utf-8")
+                rewritten += 1
 
-    pages = 0
-    rewritten = 0
-    notice = banner(args.date, args.origin)
-    for path in dest.rglob("*"):
-        if not path.is_file() or not is_text(path):
-            continue
-        text = path.read_text(encoding="utf-8")
-        new_text = rewrite_asset_references(text)
-        if path.suffix.lower() == ".html":
-            new_text = inject_banner(new_text, notice)
-            pages += 1
-        if new_text != text:
-            path.write_text(new_text, encoding="utf-8")
-            rewritten += 1
+        check_jekyll_safe(staged)
 
-    check_jekyll_safe(dest)
+        if dest.exists() and only_search_index_differs(dest, staged):
+            print(
+                f"{dest}: only the Pagefind search index changed; "
+                "keeping the existing archive."
+            )
+            return 0
+
+        if dest.exists():
+            shutil.rmtree(dest)
+        staged.rename(dest)
 
     files = sum(1 for path in dest.rglob("*") if path.is_file())
     print(
